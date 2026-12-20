@@ -137,6 +137,7 @@ button.failed,button.failed:hover{
 <script>
 const TZ_NAME={"UTC":"UTC","Asia/Tokyo":"JST"};
 let arrivalDate=null;
+let marchLabel="";
 
 function selectedTz(){
     return document.getElementById("tz").value;
@@ -177,6 +178,8 @@ function calc(){
     const latest=Number(document.getElementById("latest").value)||0;
     const total=march+buffer+latest;
     arrivalDate=new Date(Date.now()+total*1000);
+    const sel=document.getElementById("march");
+    marchLabel=sel.options[sel.selectedIndex].text;
     renderArrival();
 }
 let copyTimer=null;
@@ -204,8 +207,9 @@ function fallbackCopy(text){
     return ok;
 }
 function copyTime(){
-    const text=document.getElementById("arrival").textContent;
-    if(text=="--:--:--") return;
+    const time=document.getElementById("arrival").textContent;
+    if(time=="--:--:--") return;
+    const text=marchLabel+"\n"+time;
     if(navigator.clipboard && window.isSecureContext){
         navigator.clipboard.writeText(text)
             .then(()=>showCopyResult(true))
