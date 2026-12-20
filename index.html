@@ -69,6 +69,15 @@ button{
 button:hover{
     background:#2f6fd8;
 }
+button{
+    transition:background .2s;
+}
+button.copied,button.copied:hover{
+    background:#2e9e5b;
+}
+button.failed,button.failed:hover{
+    background:#c5463b;
+}
 .result{
     margin-top:30px;
     text-align:center;
@@ -119,7 +128,7 @@ button:hover{
 <h2>到着時刻 <span id="arrivalLabel"></span></h2>
 <div id="arrival">--:--:--</div>
 <div class="sub" id="arrivalOther"></div>
-<button onclick="copyTime()">時刻をコピー</button>
+<button id="copyBtn" onclick="copyTime()">時刻をコピー</button>
 </div>
 <div class="small">
 現在時刻 + 集結時間 + バッファ + 最遅行軍時間
@@ -170,11 +179,40 @@ function calc(){
     arrivalDate=new Date(Date.now()+total*1000);
     renderArrival();
 }
+let copyTimer=null;
+function showCopyResult(ok){
+    const btn=document.getElementById("copyBtn");
+    btn.textContent=ok ? "✓ コピーしました" : "コピーに失敗しました";
+    btn.classList.remove("copied","failed");
+    btn.classList.add(ok ? "copied" : "failed");
+    clearTimeout(copyTimer);
+    copyTimer=setTimeout(()=>{
+        btn.textContent="時刻をコピー";
+        btn.classList.remove("copied","failed");
+    },1500);
+}
+function fallbackCopy(text){
+    const ta=document.createElement("textarea");
+    ta.value=text;
+    ta.style.position="fixed";
+    ta.style.opacity="0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok=false;
+    try{ ok=document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    return ok;
+}
 function copyTime(){
     const text=document.getElementById("arrival").textContent;
     if(text=="--:--:--") return;
-    navigator.clipboard.writeText(text);
-    alert("コピーしました！");
+    if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text)
+            .then(()=>showCopyResult(true))
+            .catch(()=>showCopyResult(fallbackCopy(text)));
+    }else{
+        showCopyResult(fallbackCopy(text));
+    }
 }
 </script>
 </body>
